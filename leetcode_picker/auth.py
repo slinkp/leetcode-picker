@@ -132,8 +132,7 @@ class LeetCodeAuth:
             return False
 
         # Simple GraphQL query to test authentication
-        query = {
-            "query": """
+        query = {"query": """
             query currentUser {
                 user {
                     username
@@ -141,8 +140,7 @@ class LeetCodeAuth:
                     lastName
                 }
             }
-            """
-        }
+            """}
 
         try:
             response = session.post(LEETCODE_GRAPHQL_URL, json=query, timeout=10)
@@ -163,8 +161,7 @@ class LeetCodeAuth:
         if not session:
             return None
 
-        query = {
-            "query": """
+        query = {"query": """
             query currentUser {
                 user {
                     username
@@ -176,8 +173,7 @@ class LeetCodeAuth:
                     }
                 }
             }
-            """
-        }
+            """}
 
         try:
             response = session.post(LEETCODE_GRAPHQL_URL, json=query, timeout=10)

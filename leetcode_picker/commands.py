@@ -50,6 +50,7 @@ def _read_cookie_header() -> str:
 
     return "".join(characters).strip()
 
+
 def choose_problem(difficulty: Optional[str], study_plan: Optional[str]) -> None:
     """Choose a random unsolved problem."""
     storage = ProblemStorage()
