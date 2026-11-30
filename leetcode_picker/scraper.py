@@ -37,13 +37,23 @@ class LeetCodeScraper:
             }
         )
 
+    def _raise_for_status(self, response: requests.Response) -> None:
+        """Raise HTTP errors and explain how to recover from LeetCode 403s."""
+        if response.status_code == 403 and "leetcode.com" in response.url.lower():
+            print(
+                "LeetCode returned HTTP 403. Try running `leetcode-auth` to refresh "
+                "your authentication.",
+                file=sys.stderr,
+            )
+        response.raise_for_status()
+
     def scrape_leetcode_study_plan(self, plan_name: str, plan_url: str) -> List[Problem]:
         """Scrape a LeetCode study plan for problem list."""
         problems = []
 
         try:
             response = self.session.get(plan_url)
-            response.raise_for_status()
+            self._raise_for_status(response)
 
             # LeetCode uses GraphQL and dynamic loading, so we need to extract
             # the initial data from the page
@@ -133,7 +143,7 @@ class LeetCodeScraper:
                     f"[grind75] status={resp.status_code} bytes={len(resp.text)}",
                     file=sys.stderr,
                 )
-            resp.raise_for_status()
+            self._raise_for_status(resp)
         except requests.RequestException as e:
             print(f"Error scraping grind75: {e}")
             return problems
@@ -231,7 +241,7 @@ class LeetCodeScraper:
                             f"bytes={len(js_resp.text)}",
                             file=sys.stderr,
                         )
-                    js_resp.raise_for_status()
+                    self._raise_for_status(js_resp)
                 except requests.RequestException as e:
                     if verbose:
                         print(
