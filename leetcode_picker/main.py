@@ -16,6 +16,7 @@ from .commands import (
     list_grind75_completed_titles,  # add this
     refresh_problems,  # add this
 )
+from .scraper import STUDY_PLANS
 
 
 def _normalize_difficulty(value: str) -> str:
@@ -24,6 +25,19 @@ def _normalize_difficulty(value: str) -> str:
         return {"e": "easy", "m": "medium", "h": "hard"}[value.strip().lower()[0]]
     except (IndexError, KeyError) as exc:
         raise argparse.ArgumentTypeError("difficulty must start with e, m, or h") from exc
+
+
+def _normalize_study_plan(value: str) -> str:
+    """Resolve an unambiguous substring to a study-plan name."""
+    query = value.strip().lower()
+    matches = [name for name in STUDY_PLANS if query and query in name]
+    if len(matches) == 1:
+        return matches[0]
+    if not matches:
+        raise argparse.ArgumentTypeError(
+            "list must contain part of leetcode-75, grind75, or top-interview-150"
+        )
+    raise argparse.ArgumentTypeError(f"list is ambiguous; matches: {', '.join(matches)}")
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -45,8 +59,12 @@ def create_parser() -> argparse.ArgumentParser:
         help="Filter by difficulty (easy/e, medium/med/m, hard/h)",
     )
     choose_parser.add_argument(
+        "-l",
+        "--list",
         "--study-plan",
-        help="Filter by study plan (leetcode-75, top-interview-150, grind75)",
+        dest="study_plan",
+        type=_normalize_study_plan,
+        help="Filter by list (leetcode-75, grind75, top-interview-150, or substring)",
     )
 
     # Review command
@@ -64,6 +82,13 @@ def create_parser() -> argparse.ArgumentParser:
         type=_normalize_difficulty,
         choices=["easy", "medium", "hard"],
         help="Filter by difficulty (easy/e, medium/med/m, hard/h)",
+    )
+    review_parser.add_argument(
+        "-l",
+        "--list",
+        dest="study_plan",
+        type=_normalize_study_plan,
+        help="Filter by list (leetcode-75, grind75, top-interview-150, or substring)",
     )
 
     # Override difficulty command
@@ -143,7 +168,7 @@ def main() -> int:
         if args.command == "choose":
             choose_problem(args.difficulty, args.study_plan)
         elif args.command == "review":
-            review_problem(args.weeks_ago, args.difficulty)
+            review_problem(args.weeks_ago, args.difficulty, args.study_plan)
         elif args.command == "override-difficulty":
             override_difficulty(args.url, args.difficulty)
         elif args.command == "progress":

@@ -99,12 +99,25 @@ def choose_problem(difficulty: Optional[str], study_plan: Optional[str]) -> None
         print(f"Original difficulty: {chosen.difficulty} (overridden)")
 
 
-def review_problem(weeks_ago: Optional[int], difficulty: Optional[str]) -> None:
+def review_problem(
+    weeks_ago: Optional[int],
+    difficulty: Optional[str],
+    study_plan: Optional[str],
+) -> None:
     """Choose a random previously solved problem."""
     storage = ProblemStorage()
 
     # Get completed problems
     problems = storage.get_completed_problems()
+
+    # Filter by study plan if specified
+    if study_plan:
+        if study_plan not in STUDY_PLANS:
+            print(f"Unknown study plan: {study_plan}")
+            print("Available plans: leetcode-75, top-interview-150, grind75")
+            return
+        plan_url = STUDY_PLANS[study_plan]
+        problems = [p for p in problems if plan_url in p.study_plan_urls]
 
     # Filter by difficulty if specified
     if difficulty:
