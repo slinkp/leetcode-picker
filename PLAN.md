@@ -43,7 +43,6 @@ When filtering by difficulty level, use the overridden difficulty level if it ex
 
 - ✅ Show progress (count and percent complete on each study plan)
 - ✅ Verbose progress checklist: `progress -v [study_plan]` prints ordered checklists with completion marks
-- ✅ Grind75 checklist: `grind75-completed` shows all Grind75 problems in order with completion marks
 
 - ✅ Mark (URL) as completed with date
 
@@ -68,7 +67,7 @@ eg
 <button aria-label="Mark Valid Anagram as complete" class="inline-flex items-center border border-transparent p-0 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-1 text-gray-300  hover:text-gray-400 focus:ring-gray-300" type="button"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" class="h-8 w-8"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button>
 ```
 
-Current workaround: use `leetcode-picker grind75-completed` to print the Grind75 checklist with checkmarks and URLs for manual marking. Full automation is still TBD.
+Full automation is still TBD.
 
 
 

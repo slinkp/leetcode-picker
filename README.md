@@ -31,16 +31,14 @@ leetcode-picker choose --difficulty easy --study-plan leetcode-75
 leetcode-picker mark-complete https://leetcode.com/problems/two-sum/
 
 # Check your progress
-leetcode-picker progress --verbose
+leetcode-picker progress
+leetcode-picker progress --verbose grind75
 
 # Review a previously solved problem
 leetcode-picker review --weeks-ago 4
 
 # Override difficulty for a problem
 leetcode-picker override-difficulty https://leetcode.com/problems/hard-problem/ easy
-
-# List completed Grind75 titles (in Grind75 order)
-leetcode-picker grind75-completed
 
 # Force refresh of study plans and update local DB
 leetcode-picker refresh
@@ -67,11 +65,11 @@ leetcode-picker refresh
 - `difficulty`: New difficulty level (easy, medium, hard)
 
 ### `progress` - Show progress on study plans
-Shows completion percentages for each study plan. Use `-v` or `--verbose` for a checklist with completion marks; optionally provide a list name or unambiguous substring.
 
-### `grind75-completed` - Show Grind75 checklist in order
-Prints all Grind75 problems in order, prefixing a checkmark (✓) for problems
-you've completed. Includes LeetCode URLs and a completion summary.
+Shows completion percentages for each study plan.
+Use `-v` or `--verbose` for a checklist with completion marks;
+optionally provide a list name or unambiguous substring.
+
 
 ### `refresh` - Re-scrape study plans and update local database
 Forces a refresh of the local problem database by scraping all configured study

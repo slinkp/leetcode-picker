@@ -13,7 +13,6 @@ from .commands import (
     show_progress,
     show_progress_verbose,
     sync_submissions,
-    list_grind75_completed_titles,  # add this
     refresh_problems,  # add this
 )
 from .scraper import STUDY_PLANS
@@ -128,12 +127,6 @@ def create_parser() -> argparse.ArgumentParser:
         "--date", help="Completion date (YYYY-MM-DD, default: today)"
     )
 
-    # Grind75 completed command
-    subparsers.add_parser(
-        "grind75-completed",
-        help="Show Grind75 checklist (✓ for completed) in order",
-    )
-
     # Refresh command
     refresh_parser = subparsers.add_parser(
         "refresh",
@@ -178,8 +171,6 @@ def main() -> int:
                 show_progress()
         elif args.command == "mark-complete":
             mark_complete(args.url, args.date)
-        elif args.command == "grind75-completed":
-            list_grind75_completed_titles()
         elif args.command == "refresh":
             refresh_problems(args.verbose)
         elif args.command == "auth":
