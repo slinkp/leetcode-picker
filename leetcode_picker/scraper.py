@@ -3,11 +3,12 @@
 import re
 import time
 import sys
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import requests
 from bs4 import BeautifulSoup
 
+from .auth import LeetCodeAuth
 from .models import Problem
 
 # Study plan URLs
@@ -21,9 +22,12 @@ STUDY_PLANS = {
 class LeetCodeScraper:
     """Scrapes LeetCode study plans for problem lists."""
 
-    def __init__(self):
-        """Initialize scraper with session."""
-        self.session = requests.Session()
+    def __init__(self, session: Optional[requests.Session] = None):
+        """Initialize scraper with an authenticated session when available."""
+        authenticated_session = session or LeetCodeAuth().get_authenticated_session()
+        if authenticated_session is None:
+            authenticated_session = requests.Session()
+        self.session = authenticated_session
         self.session.headers.update(
             {
                 "User-Agent": (
