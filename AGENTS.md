@@ -8,9 +8,9 @@ This is a Python CLI tool for picking random LeetCode problems and tracking prog
 
 ## Development Environment
 
-- **Python Version**: Python 3.13
-- **Virtual Environment**: Uses direnv with Python virtual environment located at `/Users/paul/src/leetcode-picker/.direnv/python-3.13`
-- **Environment Manager**: direnv is configured via `.envrc` file with `layout python python3.13`
+- **Python Version**: Python 3.15
+- **Virtual Environment**: Uses direnv with Python virtual environment located at `/Users/paul/src/leetcode-picker/.direnv/python-3.15`
+- **Environment Manager**: direnv is configured via `.envrc` file with `layout python python3.15`
 
 ## Architecture & Core Features
 
