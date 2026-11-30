@@ -59,9 +59,11 @@ def create_parser() -> argparse.ArgumentParser:
         help="Only show problems solved at least N weeks ago",
     )
     review_parser.add_argument(
+        "-d",
         "--difficulty",
+        type=_normalize_difficulty,
         choices=["easy", "medium", "hard"],
-        help="Filter by difficulty level",
+        help="Filter by difficulty (easy/e, medium/med/m, hard/h)",
     )
 
     # Override difficulty command
