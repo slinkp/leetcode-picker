@@ -76,6 +76,9 @@ Forces a refresh of the local problem database by scraping all configured study
 plans again. This merges study plan URLs into existing problems and preserves
 your completion data.
 
+### `auth` - Configure LeetCode authentication
+Run `leetcode-picker auth`, then paste the complete `Cookie:` request header copied from a logged-in LeetCode browser request. The command extracts `LEETCODE_SESSION` and `csrftoken` automatically; the pasted value is visible while entering it.
+
 ## Data Storage
 
 Problems are stored in `~/.leetcode-picker/problems.csv` with the following fields:

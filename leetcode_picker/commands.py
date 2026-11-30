@@ -1,17 +1,54 @@
 """CLI command implementations."""
 
 import random
+import sys
 from collections import defaultdict
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
-from getpass import getpass
 from typing import Dict, Optional
 
-from .auth import LeetCodeAuth
+
+from .auth import LeetCodeAuth, parse_cookie_header
 from .scraper import LeetCodeScraper, STUDY_PLANS
 from .storage import ProblemStorage
 from .sync import LeetCodeSync
 
+
+def _read_cookie_header() -> str:
+    """Read a potentially large pasted Cookie header until Return is pressed."""
+    if not sys.stdin.isatty():
+        return input("Paste Cookie header: ").strip()
+
+    try:
+        import termios
+        import tty
+    except ImportError:
+        return input("Paste Cookie header: ").strip()
+
+    fd = sys.stdin.fileno()
+    old_settings = termios.tcgetattr(fd)
+    characters: list[str] = []
+    try:
+        tty.setcbreak(fd)
+        while True:
+            character = sys.stdin.read(1)
+            if character in ("\n", "\r"):
+                break
+            if character in ("\b", "\x7f"):
+                if characters:
+                    characters.pop()
+                    sys.stdout.write("\b \b")
+                    sys.stdout.flush()
+                continue
+            characters.append(character)
+            sys.stdout.write(character)
+            sys.stdout.flush()
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        sys.stdout.write("\n")
+        sys.stdout.flush()
+
+    return "".join(characters).strip()
 
 def choose_problem(difficulty: Optional[str], study_plan: Optional[str]) -> None:
     """Choose a random unsolved problem."""
@@ -311,7 +348,9 @@ def setup_auth() -> None:
     print("🔐 LeetCode Authentication Setup")
     print("=" * 40)
     print()
-    print("To authenticate with LeetCode, you need to extract cookies from your browser.")
+    print(
+        "To authenticate with LeetCode, paste the complete Cookie header from your browser."
+    )
     print()
     print("📋 Step-by-step instructions:")
     print()
@@ -321,27 +360,19 @@ def setup_auth() -> None:
     print("4. Go to the 'Network' tab in the developer tools")
     print("5. Refresh the page (F5 or Ctrl+R)")
     print("6. Look for a request to 'leetcode.com' in the network requests")
-    print("7. Click on that request and look at the 'Request Headers' section")
-    print("8. Find the 'Cookie' header and copy the values for:")
-    print("   - LEETCODE_SESSION (long string starting with 'eyJ')")
-    print("   - csrftoken (shorter alphanumeric string)")
+    print("7. Click that request and open 'Request Headers'")
+    print("8. Copy the entire line beginning with 'Cookie:'")
     print()
-    print(
-        "Alternatively, you can go to chrome://settings/cookies/detail?site=leetcode.com"
-    )
-    print("and find the LEETCODE_SESSION and csrftoken values there.")
+    print("Paste the header below; the cookie text will be visible while entering it.")
+    print("Press Return after pasting.")
     print()
 
-    # Get cookies from user (do not echo to screen)
-    print("Please enter your cookies:")
-    session_cookie = getpass("LEETCODE_SESSION: ").strip()
-    csrf_token = getpass("csrftoken: ").strip()
-
-    if not session_cookie or not csrf_token:
-        print("❌ Both cookies are required. Please try again.")
+    cookie_header = _read_cookie_header()
+    try:
+        session_cookie, csrf_token = parse_cookie_header(cookie_header)
+    except ValueError as exc:
+        print(f"❌ {exc}")
         return
-
-    # Save cookies
     auth.save_cookies(session_cookie, csrf_token)
     print(f"✅ Cookies saved to {auth.auth_file}")
 

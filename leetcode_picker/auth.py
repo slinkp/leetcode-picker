@@ -3,7 +3,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
 
 import requests
 
@@ -12,6 +12,26 @@ LEETCODE_GRAPHQL_URL = "https://leetcode.com/graphql"
 
 # Default auth file location
 DEFAULT_AUTH_FILE = Path.home() / ".leetcode-picker" / "auth.json"
+
+
+def parse_cookie_header(cookie_header: str) -> Tuple[str, str]:
+    """Extract the required LeetCode cookies from a pasted Cookie header."""
+    header = cookie_header.strip()
+    if header.lower().startswith("cookie:"):
+        header = header[len("cookie:") :].strip()
+
+    cookies: Dict[str, str] = {}
+    for part in header.split(";"):
+        name, separator, value = part.partition("=")
+        if separator:
+            cookies[name.strip().lower()] = value.strip()
+
+    session_cookie = cookies.get("leetcode_session")
+    csrf_token = cookies.get("csrftoken")
+    if not session_cookie or not csrf_token:
+        raise ValueError("Cookie header must contain LEETCODE_SESSION and csrftoken")
+
+    return session_cookie, csrf_token
 
 
 class LeetCodeAuth:
