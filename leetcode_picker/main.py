@@ -18,6 +18,14 @@ from .commands import (
 )
 
 
+def _normalize_difficulty(value: str) -> str:
+    """Normalize difficulty from its first non-whitespace letter."""
+    try:
+        return {"e": "easy", "m": "medium", "h": "hard"}[value.strip().lower()[0]]
+    except (IndexError, KeyError) as exc:
+        raise argparse.ArgumentTypeError("difficulty must start with e, m, or h") from exc
+
+
 def create_parser() -> argparse.ArgumentParser:
     """Create the main argument parser."""
     parser = argparse.ArgumentParser(
@@ -30,9 +38,11 @@ def create_parser() -> argparse.ArgumentParser:
     # Choose command
     choose_parser = subparsers.add_parser("choose", help="Pick a random unsolved problem")
     choose_parser.add_argument(
+        "-d",
         "--difficulty",
+        type=_normalize_difficulty,
         choices=["easy", "medium", "hard"],
-        help="Filter by difficulty level",
+        help="Filter by difficulty (easy/e, medium/med/m, hard/h)",
     )
     choose_parser.add_argument(
         "--study-plan",
